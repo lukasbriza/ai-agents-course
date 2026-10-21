@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtuální prostředí
+.venv/
+
+# Tajné klíče (šablona .env.example se commituje)
+.env
