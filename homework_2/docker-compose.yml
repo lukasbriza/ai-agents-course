@@ -1,0 +1,52 @@
+# Lokální prostředí pro homework_2: n8n + PostgreSQL s e-shop daty.
+#
+#   cp .env.example .env     # a vyplň hesla
+#   docker compose up -d     # první start naplní databázi z ./db/data
+#   docker compose down -v   # smaže všechna data, další start je načte znovu
+name: ai-agents-homework-2
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: hw2-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?zkopíruj .env.example do .env}
+      POSTGRES_DB: ecommerce
+      # heslo pro roli agent_readonly, vytvoří ji db/init/02_readonly.sh
+      READONLY_PASSWORD: ${READONLY_PASSWORD:?zkopíruj .env.example do .env}
+    ports:
+      # jen z tvého počítače, pro kontrolu dat přes psql nebo DBeaver
+      - "127.0.0.1:5433:5432"
+    volumes:
+      # postgres:18 ukládá data o úroveň níž (18/docker)
+      - postgres_data:/var/lib/postgresql
+      - ./db/data:/dataset:ro
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ecommerce"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:next
+    container_name: hw2-n8n
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Europe/Prague
+      - TZ=Europe/Prague
+      # 1 = ověřuje certifikáty (výchozí). 0 = neověřuje, jen pro lokální vývoj za proxy.
+      - NODE_TLS_REJECT_UNAUTHORIZED=${N8N_TLS_VERIFY:-1}
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  n8n_data:
