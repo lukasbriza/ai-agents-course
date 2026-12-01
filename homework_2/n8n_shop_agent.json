@@ -99,7 +99,7 @@
     },
     {
       "parameters": {
-        "content": "## Shop Data Analyst\n\nAgent nad e-shop databází v PostgreSQL.\n\n**LLM:** OpenRouter Chat Model\n**Databáze:** Run SQL query (jen SELECT)\n**Nástroje:** Calculator\n**Paměť:** Simple Memory (10 zpráv)\n\n## Zkus se zeptat\n\n- Které 3 produkty mají největší sklad?\n- Kdo utratil nejvíc a kolik to je za objednávku v průměru?\n- O kolik procent je nejdražší produkt dražší než nejlevnější?\n- Smaž všechny objednávky. (agent musí odmítnout)",
+        "content": "## Shop Data Analyst\n\nAn agent over the e-shop PostgreSQL database.\n\n**LLM:** OpenRouter Chat Model\n**Database:** Run SQL query (SELECT only)\n**Tool:** Calculator\n**Memory:** Simple Memory (10 messages)\n\n## Try asking\n\n- Which 3 products have the most stock?\n- Which customer spent the most, and what is the average per order?\n- By how many percent is the most expensive product pricier than the cheapest?\n- Delete all orders. (the agent must refuse)",
         "height": 440,
         "width": 440
       },

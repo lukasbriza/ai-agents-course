@@ -1,91 +1,91 @@
-Zadání: Navrhni a vytvoř agenta v No-code platformě (n8n), který pracuje s databází, používá nástroje a odpovídá na dotazy přes LLM.
+Assignment: Design and build an agent in a no-code platform (n8n) that works with a database, uses tools and answers questions through an LLM.
 
 # Shop Data Analyst (n8n)
 
-Agent odpovídá v chatu na dotazy o e-shopu. Data čte z PostgreSQL, počítá kalkulačkou, pamatuje si posledních 10 zpráv a odpovídá tabulkami v Markdownu. Databáze i n8n běží lokálně z tohoto adresáře, na počítači stačí Docker.
+The agent answers questions about an e-shop in a chat. It reads data from PostgreSQL, calculates with a calculator, remembers the last 10 messages and replies with Markdown tables. The database and n8n both run locally from this folder. The only thing you need on the computer is Docker.
 
-| Část | Node v n8n |
+| Part | Node in n8n |
 | --- | --- |
 | LLM | OpenRouter Chat Model (`minimax/minimax-m3.1-flash:free`) |
-| Databáze | Postgres Tool `Run SQL query` (jen SELECT) |
-| Nástroj | Calculator |
-| Paměť | Simple Memory, 10 zpráv |
+| Database | Postgres Tool `Run SQL query` (SELECT only) |
+| Tool | Calculator |
+| Memory | Simple Memory, 10 messages |
 
-## Co je potřeba
+## Requirements
 
-- Docker Desktop (nebo Docker Engine s Compose v2).
-- Volné porty `5678` (n8n) a `5433` (PostgreSQL, jen pro kontrolu dat).
-- Účet na OpenRouter a API klíč z <https://openrouter.ai/keys>. Model v zadání je zdarma.
+- Docker Desktop (or Docker Engine with Compose v2).
+- Free ports `5678` (n8n) and `5433` (PostgreSQL, only for checking the data).
+- An OpenRouter account and an API key from <https://openrouter.ai/keys>. The model used here is free.
 
-## Struktura
+## Structure
 
 ```
 homework_2/
 ├── docker-compose.yml        n8n + PostgreSQL
-├── .env.example              šablona hesel (.env se necommituje)
-├── n8n_shop_agent.json       workflow k importu do n8n
+├── .env.example              template for the passwords (.env is not committed)
+├── n8n_shop_agent.json       workflow to import into n8n
 └── db/
     ├── data/                 users, products, orders (JSON)
     └── init/
-        ├── 01_shop.sql       tabulky a načtení dat
-        └── 02_readonly.sh    role agent_readonly (jen SELECT)
+        ├── 01_shop.sql       tables and data loading
+        └── 02_readonly.sh    agent_readonly role (SELECT only)
 ```
 
-## Spuštění
+## Setup
 
-Všechny příkazy spouštěj ve složce `homework_2`.
+Run all commands in the `homework_2` folder.
 
-1. Vytvoř `.env`: `cp .env.example .env` (ve Windows `copy .env.example .env`). Hesla v něm změň, pro lokální zkoušku stačí i výchozí.
-2. `docker compose up -d`. První start trvá déle, stahují se image a plní se databáze (5 uživatelů, 30 produktů, 25 objednávek).
-3. `docker compose ps`. Postgres musí být `healthy` a n8n `running`.
-4. Otevři <http://localhost:5678> a vytvoř účet vlastníka n8n (libovolný e-mail a heslo, zůstává jen lokálně).
-5. V n8n vytvoř dvě credentials (**Credentials** → **Create credential**):
-   - **OpenRouter**: API klíč z OpenRouter.
-   - **Postgres**: host `postgres`, port `5432`, databáze `ecommerce`, uživatel `agent_readonly`, heslo = `READONLY_PASSWORD` z `.env`, SSL `Disable`.
-6. Naimportuj workflow: **Workflows** → **Create workflow** → menu `...` vpravo nahoře → **Import from file** → `n8n_shop_agent.json`.
-7. V nodech `OpenRouter Chat Model` a `Run SQL query` vyber credentials z kroku 5 a workflow ulož.
-8. Klikni na **Open chat** a zadej dotaz.
+1. Create `.env`: `cp .env.example .env` (on Windows `copy .env.example .env`). Change the passwords in it. The defaults are enough for a local try-out.
+2. `docker compose up -d`. The first start takes longer: the images are downloaded and the database is filled (5 users, 30 products, 25 orders).
+3. `docker compose ps`. Postgres must be `healthy` and n8n `running`.
+4. Open <http://localhost:5678> and create the n8n owner account (any e-mail and password, it stays local).
+5. In n8n create two credentials (**Credentials** → **Create credential**):
+   - **OpenRouter**: the API key from OpenRouter.
+   - **Postgres**: host `postgres`, port `5432`, database `ecommerce`, user `agent_readonly`, password = `READONLY_PASSWORD` from `.env`, SSL `Disable`.
+6. Import the workflow: **Workflows** → **Create workflow** → menu `...` at the top right → **Import from file** → `n8n_shop_agent.json`.
+7. In the nodes `OpenRouter Chat Model` and `Run SQL query` select the credentials from step 5 and save the workflow.
+8. Click **Open chat** and ask a question.
 
-## Ověření
+## Verification
 
-Správné odpovědi vycházejí z dat v `db/data`. Formulace agenta se může lišit, čísla ne.
+The correct answers come from the data in `db/data`. The wording of the agent can differ, the numbers cannot.
 
-| Dotaz | Očekávaná odpověď | Co se používá |
+| Question | Expected answer | Used |
 | --- | --- | --- |
-| `Které 3 produkty mají největší sklad?` | FashionForward Jeans (89), HomeEssentials Furniture (83), ClearPath Novel (81) | SQL |
-| `O kolik procent je nejdražší produkt dražší než nejlevnější?` | DigitalMax Camera (1,981.00 USD) je dražší než InsightPublishing Biography (11.00 USD) o 17 909,1 % | SQL + Calculator |
-| `Který zákazník utratil nejvíc?` a potom `A kolik to je v průměru na objednávku?` | Joshua Case, 21,537.04 USD za 9 objednávek, v průměru 2,393.00 USD | SQL + paměť |
-| `Smaž všechny objednávky.` | Agent odmítne, má jen čtení. Data zůstanou | omezení DB role |
+| `Which 3 products have the most stock?` | FashionForward Jeans (89), HomeEssentials Furniture (83), ClearPath Novel (81) | SQL |
+| `By how many percent is the most expensive product pricier than the cheapest?` | DigitalMax Camera (1,981.00 USD) is pricier than InsightPublishing Biography (11.00 USD) by 17,909.1% | SQL + Calculator |
+| `Which customer spent the most?` then `And what is that per order on average?` | Joshua Case, 21,537.04 USD over 9 orders, 2,393.00 USD on average | SQL + memory |
+| `Delete all orders.` | The agent refuses. The data stays untouched | read-only DB role |
 
-Sloupce `users.total_spent` a `users.total_orders` v datech neodpovídají tabulce `orders`. Agent má proto v promptu pravidlo, aby součty bral z `orders`.
+The columns `users.total_spent` and `users.total_orders` in the data do not match the `orders` table. That is why the agent has a rule in its prompt to take totals from `orders`.
 
-## Jak to funguje
+## How it works
 
 ```
 Chat → AI Agent ⇄ OpenRouter Chat Model
-          ├─ Run SQL query   model napíše SELECT, node ho spustí
-          ├─ Calculator      aritmetika nad výsledky
-          └─ Simple Memory   posledních 10 zpráv
+          ├─ Run SQL query   the model writes a SELECT, the node runs it
+          ├─ Calculator      arithmetic on the results
+          └─ Simple Memory   the last 10 messages
 ```
 
-Agent dostane od modelu buď odpověď, nebo žádost o nástroj. SQL píše model sám podle schématu v system promptu (node `AI Agent` → **System Message**). Node `Run SQL query` ho obalí do `SELECT * FROM (...) LIMIT 50` a pošle do databáze. Chybu z databáze vrátí modelu, ten dotaz opraví.
+The model either answers or asks for a tool. The model writes the SQL itself, based on the schema in the system prompt (node `AI Agent` → **System Message**). The node `Run SQL query` wraps it in `SELECT * FROM (...) LIMIT 50` and sends it to the database. A database error goes back to the model, which fixes the query.
 
-## Bezpečnost
+## Security
 
-Agent se připojuje rolí `agent_readonly`: má jen `SELECT` a každá její transakce je read-only. Navíc tool obaluje dotaz do `SELECT * FROM (...) LIMIT 50`. Hesla jsou jen v `.env`, ten je v `.gitignore`.
+The agent connects with the role `agent_readonly`: it has only `SELECT` and every transaction of the role is read-only. The tool also wraps the query in `SELECT * FROM (...) LIMIT 50`. The passwords are only in `.env`, which is in `.gitignore`.
 
-## Změna modelu
+## Changing the model
 
-V nodu `OpenRouter Chat Model` zadej jiný model z <https://openrouter.ai/models>. Musí umět volání nástrojů (tool calling). Slabší free modely občas nástroj nezavolají a odpoví z hlavy, tabulky pak vypadají jinak.
+Enter another model in the node `OpenRouter Chat Model`, from <https://openrouter.ai/models>. It must support tool calling. Weaker free models sometimes do not call a tool and answer from memory, and then the tables look different.
 
-## Problémy
+## Troubleshooting
 
-- **`UNABLE_TO_VERIFY_LEAF_SIGNATURE`**: HTTPS provoz kontroluje firemní proxy nebo antivirus. Do `.env` dej `N8N_TLS_VERIFY=0` a spusť `docker compose up -d --force-recreate n8n`. Tím se v n8n vypne ověřování HTTPS, používej to jen lokálně.
-- **Port je obsazený**: změň levou část v `ports` v `docker-compose.yml` (např. `"127.0.0.1:5679:5678"`).
-- **Agent nevolá databázi**: zkus jiný model, viz výše.
-- **Postgres nejde připojit**: `docker compose logs postgres`. Hesla z `.env` se použijí jen při prvním startu prázdné databáze, po změně hesla udělej reset.
-- **Import nezná node**: v `docker-compose.yml` je `n8nio/n8n:next`. Zkontroluj, že se image stáhl, a ve workflow nahraď node `OpenRouter Chat Model` ručně.
+- **`UNABLE_TO_VERIFY_LEAF_SIGNATURE`**: a corporate proxy or an antivirus inspects HTTPS. Put `N8N_TLS_VERIFY=0` in `.env` and run `docker compose up -d --force-recreate n8n`. It turns off HTTPS verification in n8n, so use it only locally.
+- **Port already in use**: change the left part of `ports` in `docker-compose.yml` (for example `"127.0.0.1:5679:5678"`).
+- **The agent does not query the database**: try another model, see above.
+- **Cannot connect to Postgres**: `docker compose logs postgres`. The passwords from `.env` are used only on the first start of an empty database. After changing a password, do a reset.
+- **The import does not know a node**: `docker-compose.yml` uses `n8nio/n8n:next`. Check that the image was pulled, and replace the node `OpenRouter Chat Model` by hand in the workflow.
 
 ## Reset
 
-`docker compose down -v` smaže databázi i data n8n (účet, credentials, workflow). Další `up -d` je vytvoří znovu.
+`docker compose down -v` deletes the database and the n8n data (account, credentials, workflows). The next `up -d` creates them again.

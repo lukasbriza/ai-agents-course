@@ -1,8 +1,8 @@
-# Lokální prostředí pro homework_2: n8n + PostgreSQL s e-shop daty.
+# Local environment for homework_2: n8n + PostgreSQL with e-shop data.
 #
-#   cp .env.example .env     # a vyplň hesla
-#   docker compose up -d     # první start naplní databázi z ./db/data
-#   docker compose down -v   # smaže všechna data, další start je načte znovu
+#   cp .env.example .env     # and set the passwords
+#   docker compose up -d     # the first start loads the database from ./db/data
+#   docker compose down -v   # deletes all data, the next start loads it again
 name: ai-agents-homework-2
 
 services:
@@ -11,15 +11,15 @@ services:
     container_name: hw2-postgres
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?zkopíruj .env.example do .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
       POSTGRES_DB: ecommerce
-      # heslo pro roli agent_readonly, vytvoří ji db/init/02_readonly.sh
-      READONLY_PASSWORD: ${READONLY_PASSWORD:?zkopíruj .env.example do .env}
+      # password of the agent_readonly role, created by db/init/02_readonly.sh
+      READONLY_PASSWORD: ${READONLY_PASSWORD:?copy .env.example to .env}
     ports:
-      # jen z tvého počítače, pro kontrolu dat přes psql nebo DBeaver
+      # reachable from this computer only, for checking data with psql or DBeaver
       - "127.0.0.1:5433:5432"
     volumes:
-      # postgres:18 ukládá data o úroveň níž (18/docker)
+      # postgres:18 keeps its data one level below this path (18/docker)
       - postgres_data:/var/lib/postgresql
       - ./db/data:/dataset:ro
       - ./db/init:/docker-entrypoint-initdb.d:ro
@@ -38,7 +38,7 @@ services:
     environment:
       - GENERIC_TIMEZONE=Europe/Prague
       - TZ=Europe/Prague
-      # 1 = ověřuje certifikáty (výchozí). 0 = neověřuje, jen pro lokální vývoj za proxy.
+      # 1 = verify certificates (default). 0 = do not verify, only for local development behind a proxy.
       - NODE_TLS_REJECT_UNAUTHORIZED=${N8N_TLS_VERIFY:-1}
     volumes:
       - n8n_data:/home/node/.n8n

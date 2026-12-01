@@ -1,6 +1,7 @@
--- Spustí se jednou, při prvním startu prázdného volume.
--- Data se nekopírují do SQL: Postgres čte JSON z /dataset (= ./db/data)
--- přes pg_read_file(). Změníš JSON, uděláš `docker compose down -v` a spustíš znovu.
+-- Runs once, on the first start of an empty volume.
+-- The data is not copied into this file: Postgres reads the JSON from /dataset
+-- (= ./db/data) with pg_read_file(). Edit the JSON, run `docker compose down -v`
+-- and start again.
 
 CREATE TABLE users (
     id                INT PRIMARY KEY,
@@ -105,7 +106,7 @@ SELECT (o ->> 'id')::int,
        o -> 'shipping_address' ->> 'country'
 FROM jsonb_array_elements(pg_read_file('/dataset/orders.json')::jsonb) AS o;
 
--- Každá objednávka má položky jako vnořené pole: rozbalí se do řádků.
+-- Each order holds its line items as a nested array: unpack it into rows.
 INSERT INTO order_items (order_id, product_id, product_name, quantity, unit_price, total_price)
 SELECT (o ->> 'id')::int,
        (i ->> 'product_id')::int,

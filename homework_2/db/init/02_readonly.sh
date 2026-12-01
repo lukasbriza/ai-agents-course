@@ -1,5 +1,5 @@
 #!/bin/bash
-# Role pro agenta: smí jen číst. Heslo bere z READONLY_PASSWORD.
+# Role for the agent: read-only. The password comes from READONLY_PASSWORD.
 set -e
 
 psql -v ON_ERROR_STOP=1 -v pw="$READONLY_PASSWORD" \
