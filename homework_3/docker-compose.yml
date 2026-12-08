@@ -1,0 +1,37 @@
+# PostgreSQL with the e-shop data for homework_3. The data and the init scripts
+# are shared with homework_2, so there is one definition of the database.
+#
+#   cp .env.example .env     # and set the passwords
+#   docker compose up -d     # the first start loads the database
+#   docker compose down -v   # deletes all data, the next start loads it again
+name: ai-agents-homework-3
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: hw3-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
+      POSTGRES_DB: ecommerce
+      # password of the agent_readonly role, created by 02_readonly.sh
+      READONLY_PASSWORD: ${READONLY_PASSWORD:?copy .env.example to .env}
+    ports:
+      # reachable from this computer only; 5433 is taken by homework_2
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      # postgres:18 keeps its data one level below this path (18/docker)
+      - postgres_data:/var/lib/postgresql
+      - ../homework_2/db/data:/dataset:ro
+      - ../homework_2/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # -h 127.0.0.1: the temporary server that runs the init scripts has no TCP,
+      # so the container is healthy only after the data is loaded
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d ecommerce"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
