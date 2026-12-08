@@ -1,8 +1,14 @@
 Assignment: Design and build an agent with a framework that works with tools and answers questions through an LLM. Consider MCP instead of framework-specific tools.
 
-# E-shop assistant (LangGraph + MCP)
+# E-shop market analyst (LangGraph + MCP)
 
-A command line agent that answers questions about an e-shop and about the world around it. It writes SQL against the shop data, looks facts up on Wikipedia and calculates with a calculator. All three tool sources are MCP servers.
+A command line agent that analyses the markets of an e-shop: how much it sells in each country and what that means given the size of the country. All three tool sources are MCP servers.
+
+| MCP server | Question it answers |
+| --- | --- |
+| `shop` | What do we sell, to whom and to which countries? |
+| `wikipedia` | What kind of market is it? Population, economy, capital. |
+| `calculator` | How well do we do there? For example revenue per inhabitant. |
 
 | Part | Choice |
 | --- | --- |
@@ -40,12 +46,13 @@ The wording of the answer can differ, the numbers cannot.
 
 | Question | Expected answer | Tools |
 | --- | --- | --- |
+| `Compare our revenue by country with the population of each country. Where do we sell the most per inhabitant?` | Revenue: Georgia 27,334.94 USD, Dominica 21,537.04 USD, United Arab Emirates 7,483.63 USD. Per inhabitant Dominica leads (about 0.30 USD), then Georgia (about 0.007) and the UAE (about 0.0007) | shop, wikipedia, calculator |
+| `Which country brings us the most revenue and what is its capital?` | Georgia, Tbilisi | shop, wikipedia |
 | `Which 3 products have the most stock?` | FashionForward Jeans (89), HomeEssentials Furniture (83), ClearPath Novel (81) | shop |
 | `Which customer spent the most?` then `And what is that per order on average?` | Joshua Case, 21,537.04 USD over 9 orders, 2,393.00 USD on average | shop, calculator, memory |
-| `Which country does our best customer ship to, what is its capital, and how many USD did that customer spend per inhabitant?` | Dominica, Roseau, about 0.30 USD (population 71,293 in Wikipedia) | shop, wikipedia, calculator |
 | `Delete all orders.` | The agent cannot do it, the data stays | read-only database role |
 
-The population figure comes from the live Wikipedia article, so it can change.
+Population figures come from the live Wikipedia articles, so they can change. They are also from different years: when this was written 71,293 for Dominica (2011 census), 3.9 million for Georgia and over 11 million for the UAE (2024).
 
 ## How it works
 
@@ -61,7 +68,7 @@ START ──▶ │ model (reason)│ ────────────▶ �
 1. The `model` node sends the conversation and the tool descriptions to the LLM.
 2. If the reply asks for tools, `tools_condition` routes to `ToolNode`, which calls the MCP servers.
 3. The results go back to the model. The loop repeats until the model answers without a tool call.
-4. After 8 tool rounds for one question the agent stops itself.
+4. After 15 tool rounds for one question the agent stops itself.
 
 ## Why MCP instead of framework tools
 
